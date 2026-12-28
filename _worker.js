@@ -1,21 +1,21 @@
 /**
- * bing-wallpaper-edge — Cloudflare Snippets / Workers 必应每日壁纸接口
+ * Bing-wallpaper — Cloudflare Workers / Pages 必应每日壁纸接口
  * 线上示例：https://bing.1949-10-01.top
  * 个人网站：https://www.iLyk.top
- * GitHub：https://github.com/iLyktop/bing-wallpaper-edge
+ * GitHub：https://github.com/iLyktop/Bing-wallpaper
  *
  * 特性：
  * - 浏览器直接访问 `/` 展示美观的壁纸预览与 API 文档页
  * - `<img>` / CSS / `curl` / 带 `?q=` 参数请求返回 HTTP 302 跳转至必应原图
  * - 支持 `?q=default|4k|phone|phone4k` 与 `?format=json`
  * - 支持 CORS、`ETag` / `304` 协商缓存与 `Cache-Control` 强缓存
- * - 单次请求仅 1 次 subrequest，兼容 Cloudflare Snippets 与 Workers
+ * - 单次请求仅 1 次 subrequest，可直接部署到 Cloudflare Workers 或 Pages
  */
 
 const BING_API = 'https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN';
 const IMG_HOST = 'https://cn.bing.com';
 const SITE_URL = 'https://www.iLyk.top';
-const REPO_URL = 'https://github.com/iLyktop/bing-wallpaper-edge';
+const REPO_URL = 'https://github.com/iLyktop/Bing-wallpaper';
 const EDGE_TTL = 600;
 const BROWSER_TTL = 1800;
 
@@ -142,7 +142,7 @@ function renderPage(origin, meta) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bing Wallpaper API · 必应每日壁纸</title>
-<meta name="description" content="基于 Cloudflare Snippets / Workers 的轻量必应每日壁纸 302 跳转接口">
+<meta name="description" content="基于 Cloudflare Workers / Pages 的轻量必应每日壁纸 302 跳转接口">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{color-scheme:dark;--glass:rgba(16,18,24,.56);--glass-strong:rgba(20,23,30,.72);--border:rgba(255,255,255,.16);--text:rgba(255,255,255,.94);--muted:rgba(255,255,255,.68);--accent:#60a5fa}
@@ -224,7 +224,7 @@ footer a:hover{color:#fff;border-bottom-color:#fff}
   </section>
 </main>
 <footer>
-  <div>Powered by Cloudflare Snippets / Workers</div>
+  <div>Powered by Cloudflare Workers / Pages</div>
   <div class="footer-links">
     <a href="${SITE_URL}" target="_blank" rel="noopener">www.iLyk.top</a>
     <a href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a>

@@ -1,18 +1,18 @@
-# Bing Wallpaper Edge
+# Bing-wallpaper
 
-基于 **Cloudflare Snippets / Workers** 的轻量必应每日壁纸接口，零服务器压力，开箱即用。同时提供 **Windows 一键自动更换 4K 壁纸版**（EXE / 静默 EXE / BAT）。
+轻量、零依赖的**必应每日壁纸**开源方案，支持 **Cloudflare Workers**、**Cloudflare Pages**、**PHP 独立部署**，并附带 **Windows 4K 一键自动换壁纸版**（EXE / 静默 EXE / BAT）。
 
 - **在线体验**：<https://bing.1949-10-01.top>
-- **Windows 壁纸版下载**：[GitHub Releases](https://github.com/iLyktop/bing-wallpaper-edge/releases/latest)
+- **Windows 壁纸版下载**：[GitHub Releases](https://github.com/iLyktop/Bing-wallpaper/releases/latest)
 - **个人网站**：<https://www.iLyk.top>
-- **GitHub**：<https://github.com/iLyktop/bing-wallpaper-edge>
+- **GitHub**：<https://github.com/iLyktop/Bing-wallpaper>
 
 ## 特性
 
 - **智能分流**：浏览器直接访问 `/` 时展示美观的壁纸预览与 API 文档页；`<img>`、CSS 背景、`curl` 或携带 `?q=` 参数请求时直接返回 **HTTP 302** 跳转至必应原图。
 - **多尺寸支持**：`default`（1080P）、`4k`（UHD）、`phone`（1080×1920）、`phone4k`（UHD），并支持 `?format=json` 获取当日元数据。
-- **低开销缓存**：单次请求最多 1 次 subrequest，自带 `Cache-Control` 强缓存、`ETag` / `304` 协商缓存与 CORS 响应头（`Access-Control-Allow-Origin: *`）。
-- **无代理、轻量化**：所有图片均 302 直跳必应 CDN，单个文件即可部署在 Cloudflare Snippets 或 Workers。
+- **多种部署形态**：提供 Cloudflare Workers（[`worker.js`](./worker.js)）、Cloudflare Pages（[`_worker.js`](./_worker.js)）以及单文件 PHP 独立版（[`bing.php`](./bing.php)，额外支持 `?proxy=1` 本地缓存代理模式）。
+- **低开销缓存**：自带 `Cache-Control` 强缓存、`ETag` / `304` 协商缓存与 CORS 响应头（`Access-Control-Allow-Origin: *`）。
 - **Windows 4K 换壁纸客户端**：零依赖原生 Go 程序与纯 BAT 脚本，自动拉取 4K 原图、支持 302 跳转、自动回退系统代理、设置 `JPEGImportQuality=100` 无损壁纸质量，并自动清理旧壁纸缓存。
 
 ## 接口说明
@@ -25,6 +25,8 @@
 | 手机竖屏 | `https://bing.1949-10-01.top/?q=phone` | 302 跳转 `1080×1920` |
 | 手机 4K | `https://bing.1949-10-01.top/?q=phone4k` | 302 跳转 `UHD` |
 | JSON 元数据 | `https://bing.1949-10-01.top/?format=json` | 返回 `title`、`copyright`、`date` 及全部尺寸直链 |
+
+> 若使用 PHP 独立版 [`bing.php`](./bing.php)，还支持追加 `&proxy=1` 由服务器缓存并直接输出图片流。
 
 ### 常用嵌入写法
 
@@ -51,7 +53,7 @@ console.log(data.title, data.urls['4k']);
 
 ## Windows 换壁纸版
 
-所有客户端默认请求 **`https://bing.1949-10-01.top/?q=4k`**，直接前往 [GitHub Releases](https://github.com/iLyktop/bing-wallpaper-edge/releases/latest) 下载：
+所有客户端默认请求 **`https://bing.1949-10-01.top/?q=4k`**，直接前往 [GitHub Releases](https://github.com/iLyktop/Bing-wallpaper/releases/latest) 下载：
 
 | 文件 | 说明 |
 | :--- | :--- |
@@ -75,29 +77,35 @@ GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o BingWallpaper.e
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H=windowsgui" -o BingWallpaper_Silent.exe .
 ```
 
-## 边缘接口部署方式
+## 部署方式
 
-### 方式一：Cloudflare Snippets（Pro+ / 保留旧权限的域名，无限次免费）
+### 方式一：Cloudflare Workers（推荐，Free 账号通用）
 
-1. 在 Cloudflare 域名后台添加一条**开启小黄云代理（Proxied）**的 DNS 记录（如 `bing.example.com`）。
-2. 进入 **Rules → Snippets → Create snippet**，将 [`snippet.js`](./snippet.js) 的内容完整粘贴进去。
-3. 匹配规则（Expression）填写：
-   ```text
-   (http.host eq "bing.example.com")
-   ```
-4. 保存并部署即可。
+1. 登录 Cloudflare 控制台，进入 **Workers & Pages → Create → Create Worker**。
+2. 点击 **Edit code**，将 [`worker.js`](./worker.js) 的完整内容粘贴覆盖并部署。
+3. 可绑定自己的自定义域名，或直接使用生成的 `*.workers.dev` 地址。
+4. 免费版每日提供 10 万次请求额度，配合默认 `Cache-Control` 强缓存（30 分钟），个人及中小型项目完全够用。
 
-### 方式二：Cloudflare Workers（所有 Free 账号通用）
+### 方式二：Cloudflare Pages（Advanced Mode，Free 账号通用）
 
-1. 进入 Cloudflare **Workers & Pages → Create Worker**。
-2. 将 [`snippet.js`](./snippet.js) 内容粘贴部署，并绑定自定义域名或直接使用 `workers.dev` 地址。
-3. 免费版每日提供 10 万次调用额度，配合默认 `Cache-Control` 强缓存（30 分钟），个人及中小型项目完全够用。
+1. 将本仓库导入或连接至 **Workers & Pages → Create → Pages → Connect to Git**（也可直接上传包含 `_worker.js` 的目录）。
+2. 构建设置中**无需填写构建命令**，输出目录保持根目录（`.`）即可。
+3. Cloudflare Pages 会自动识别根目录下的 [`_worker.js`](./_worker.js) 并启用高级模式运行。
+4. 部署完成后绑定自定义域名即可访问。
+
+### 方式三：PHP 独立部署（自有服务器 / 虚拟主机）
+
+1. 将 [`bing.php`](./bing.php) 上传至任意支持 PHP 7.4+（建议开启 `cURL` 或 `allow_url_fopen`）的网站目录。
+2. 直接访问 `https://your-domain.com/bing.php` 即可看到预览页与文档。
+3. 支持原子文件缓存（自动使用 `./cache` 或系统临时目录）与 `?proxy=1` 图片代理缓存模式。
 
 ## 目录结构
 
 ```text
-bing-wallpaper-edge/
-├── snippet.js              # Cloudflare Snippets / Workers 源码
+Bing-wallpaper/
+├── worker.js               # Cloudflare Workers 部署入口
+├── _worker.js              # Cloudflare Pages (Advanced Mode) 部署入口
+├── bing.php                # PHP 单文件独立版（支持 ?proxy=1 本地缓存）
 ├── windows/                # Windows 4K 换壁纸客户端源码与批处理脚本
 │   ├── bing_wallpaper.bat
 │   ├── go.mod
